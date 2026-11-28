@@ -1,0 +1,17 @@
+{
+  "name": "학생부 활동 기록",
+  "short_name": "활동기록",
+  "description": "수업·수행평가·동아리·진로 활동을 30초 만에 기록하고 WHAT-WHY-HOW-SO WHAT으로 정리하는 앱",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

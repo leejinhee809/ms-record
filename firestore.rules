@@ -1,0 +1,37 @@
+rules_version = '2';
+// 학생부 활동 기록 – Firestore 보안 규칙
+// Firebase 콘솔 > Firestore Database > 규칙(Rules) 탭에 전체를 붙여넣고 [게시]
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    // 공유받은 사람: 구글 로그인(이메일 인증됨) + 주인의 viewers 목록에 이메일이 있을 때
+    function isViewer(uid) {
+      return signedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/users/$(uid))
+        && request.auth.token.email.lower() in get(/databases/$(database)/documents/users/$(uid)).data.viewers;
+    }
+
+    // 아이(주인)의 설정·기록·사진: 주인은 읽기/쓰기, 공유받은 엄마는 읽기만
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isViewer(uid);
+      allow write: if isOwner(uid);
+
+      match /{sub=**} {
+        allow read: if isOwner(uid) || isViewer(uid);
+        allow write: if isOwner(uid);
+      }
+    }
+
+    // 공유 연결표: 문서 이름 = 엄마 이메일, 내용 = 아이 uid
+    match /shares/{email} {
+      allow read: if signedIn() && (request.auth.token.email.lower() == email
+                                    || resource.data.ownerUid == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+  }
+}

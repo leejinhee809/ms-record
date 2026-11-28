@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>학생부 활동 기록</title>
+<style>
+:root{--bg:#0b1220;--card:#141c2e;--card2:#1c2742;--line:#26324d;--text:#e8edf7;--sub:#94a3c0;--acc:#4f8cff;--acc2:#2563eb;--ok:#22c55e;--warn:#f59e0b;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;font-size:17px;line-height:1.5}
+body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+button{font-family:inherit;cursor:pointer}
+header.top{position:sticky;top:0;z-index:5;background:rgba(11,18,32,.94);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 12px 8px 16px;border-bottom:1px solid var(--line)}
+header.top h1{font-size:19px;margin:0}
+.iconbtn{background:none;border:0;color:var(--text);font-size:22px;width:44px;height:44px;border-radius:12px}
+main{padding:16px;max-width:640px;margin:0 auto}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0f1729;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav.bottom button{flex:1;background:none;border:0;color:var(--sub);padding:9px 0 7px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:1px;position:relative}
+nav.bottom button .ic{font-size:22px}
+nav.bottom button.on{color:var(--acc);font-weight:700}
+.badge{position:absolute;top:3px;left:calc(50% + 6px);background:var(--warn);color:#111;font-size:11px;font-weight:800;border-radius:10px;padding:0 6px;min-width:18px}
+.bigadd{width:100%;height:118px;border:0;border-radius:24px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-size:28px;font-weight:800;box-shadow:0 8px 24px rgba(79,140,255,.25)}
+.bigadd:active{transform:scale(.98)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:10px 0}
+.rec{cursor:pointer}
+.rec:active{background:var(--card2)}
+.meta{font-size:13px;color:var(--sub);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.rec .t{font-weight:700;margin:3px 0 2px}
+.rec .w{color:#c9d3e6;font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--card2);font-size:12px;color:var(--sub)}
+.pill.warn{background:rgba(245,158,11,.15);color:var(--warn)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:12px;color:var(--sub)}
+.sec{font-size:14px;color:var(--sub);margin:22px 0 4px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:9px 14px;font-size:15px;white-space:nowrap}
+.chip.sm{padding:5px 11px;font-size:14px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.areas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.area{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:14px;padding:10px 2px;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.area .ic{font-size:22px}
+.area.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+label.l{display:block;font-size:14px;color:var(--sub);margin:16px 0 6px;font-weight:700}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=search],select,textarea{width:100%;background:#0f1729;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px;font-size:16px;font-family:inherit}
+select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--sub) 50%),linear-gradient(135deg,var(--sub) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+textarea{resize:vertical;min-height:70px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--acc);border-color:transparent}
+::placeholder{color:#5f6e8c}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:14px;padding:0 18px;height:52px;font-size:17px;font-weight:700;background:var(--card2);color:var(--text)}
+.btn.pri{background:var(--acc);color:#fff}
+.btn.danger{background:rgba(239,68,68,.14);color:#fca5a5}
+.btn.block{width:100%}
+.btn.sm{height:42px;font-size:15px;padding:0 14px}
+.row{display:flex;gap:8px;align-items:flex-end}
+.row>*{flex:1;min-width:0}
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.sh-head{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;border-bottom:1px solid var(--line);z-index:2}
+.sh-body{padding:4px 16px;max-width:640px;margin:0 auto}
+.sh-foot{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(rgba(11,18,32,0),var(--bg) 35%);z-index:3}
+.sh-foot .in{max-width:640px;margin:0 auto;display:flex;gap:8px}
+.sh-foot .in>*{flex:1}
+.hidden{display:none!important}
+.photos{display:flex;gap:8px;flex-wrap:wrap}
+.ph{position:relative;width:92px;height:92px;border-radius:12px;overflow:hidden;background:var(--card2)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .x{position:absolute;top:3px;right:3px;background:rgba(0,0,0,.65);color:#fff;border:0;border-radius:50%;width:28px;height:28px;font-size:15px}
+.addph{width:92px;height:92px;border:1px dashed #3a4868;border-radius:12px;background:none;color:var(--sub);font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.addph b{font-size:28px;line-height:1}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);background:#e8edf7;color:#0b1220;padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;transition:.25s;z-index:60;max-width:90vw;text-align:center;pointer-events:none;font-weight:600}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.viewer{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:50;display:flex;align-items:center;justify-content:center}
+.viewer img{max-width:100%;max-height:100%}
+.fab{position:fixed;right:18px;bottom:calc(88px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:32px;line-height:1;box-shadow:0 6px 20px rgba(0,0,0,.45);z-index:7}
+.hint{font-size:13px;color:var(--sub);margin-top:6px}
+.empty{text-align:center;color:var(--sub);padding:36px 10px}
+.wf dt{font-size:13px;color:var(--acc);font-weight:800;margin-top:14px}
+.wf dd{margin:3px 0 0;white-space:pre-wrap;word-break:break-word}
+.wf dd.none{color:#6b7a99;font-style:italic}
+.center{min-height:86vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.logo{font-size:60px}
+.viewbar{background:rgba(34,197,94,.13);color:#86efac;text-align:center;font-size:14px;padding:calc(4px + env(safe-area-inset-top)) 8px 4px}
+.viewbar+header.top{padding-top:8px}
+pre.out{white-space:pre-wrap;word-break:break-word;background:#0f1729;border:1px solid var(--line);border-radius:12px;padding:14px;font-family:inherit;font-size:15px;line-height:1.6;margin:10px 0}
+.more{background:none;border:0;color:var(--acc);font-size:16px;font-weight:700;padding:14px 0 4px;width:100%;text-align:left}
+details summary{cursor:pointer}
+.warnbox{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.35);border-radius:14px;padding:12px 14px;margin:12px 0;font-size:15px}
+.list-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.list-item:last-child{border-bottom:0}
+.title-big{font-size:21px;font-weight:800;margin:8px 0 2px}
+</style>
+</head>
+<body>
+<div id="app"><div class="center"><div class="logo">📒</div><p class="hint">불러오는 중…</p></div></div>
+<div id="sheet" class="sheet hidden"></div>
+<div id="viewer" class="viewer hidden"></div>
+<div id="toast" class="toast"></div>
+
+<script type="module">
+/* =========================================================
+   학생부 활동 기록 앱 v1.0
+   - Firebase Auth(구글/이메일) + Firestore(오프라인 캐시)
+   - 사진: 브라우저에서 자동 압축 → Firestore에 저장 (무료 Spark 요금제)
+   - 엄마 계정: 읽기 전용 공유
+   ========================================================= */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect,
+  getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection,
+  setDoc, getDoc, getDocs, onSnapshot, query, where, writeBatch, arrayUnion, arrayRemove
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ▼▼▼ 1) Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹) 의 firebaseConfig 값을 그대로 붙여넣기 ▼▼▼ */
+const firebaseConfig = {
+ apiKey: "AIzaSyDNSmfUKJbcwPH_ex1zU7v3YGtGr3LGIk4",
+  authDomain: "ms-record.firebaseapp.com",
+  projectId: "ms-record",
+  storageBucket: "ms-record.firebasestorage.app",
+  messagingSenderId: "465132381235",
+  appId: "1:465132381235:web:593b42c3cd9987f330af46"
+};
+/* ▲▲▲ 여기까지만 고치면 됩니다 ▲▲▲ */
+
+const APP_VERSION = "1.0.0";
+const DEFAULT_ENTRY_YEAR = 2027;           // 고1 입학 연도
+const MAX_PHOTOS = 3;                      // 기록당 사진 최대 장수
+const AREAS = [
+  {k:"교과",i:"📘"},{k:"수행평가",i:"📝"},{k:"동아리",i:"🧪"},{k:"진로",i:"🧭"},
+  {k:"자율",i:"🏫"},{k:"독서",i:"📚"},{k:"탐구",i:"🔍"},{k:"기타",i:"✳️"}
+];
+const SUBJECT_AREAS = ["교과","수행평가","독서","탐구"];  // 과목 칩을 보여줄 영역
+const DEFAULT_SUBJECTS = ["공통국어1","공통국어2","공통수학1","공통수학2","공통영어1","공통영어2",
+  "한국사1","한국사2","통합사회1","통합사회2","통합과학1","통합과학2","과학탐구실험1","과학탐구실험2",
+  "정보","기술·가정","체육","음악","미술","제2외국어·한문"];
+
+/* ---------- 공통 도우미 ---------- */
+const $ = s => document.querySelector(s);
+const sheet = $("#sheet");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2,"0");
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const isIncomplete = r => !(r.why && r.how && r.soWhat);
+const parseTags = s => [...new Set(String(s||"").split(/[\s,#]+/).map(t=>t.trim()).filter(Boolean))].slice(0,10);
+let toastTimer;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),2600); }
+
+/* 날짜 → 학년·학기 추정 (3~8월 1학기, 9~2월 2학기) */
+function guessGS(dateStr, entryYear){
+  const [y,m] = dateStr.split("-").map(Number);
+  const schoolYear = m >= 3 ? y : y - 1;
+  const grade = Math.min(3, Math.max(1, schoolYear - entryYear + 1));
+  return { grade, semester: (m >= 3 && m <= 8) ? 1 : 2 };
+}
+
+/* ---------- 설정값 확인 ---------- */
+if (firebaseConfig.apiKey.startsWith("여기")) {
+  $("#app").innerHTML = `<div class="center"><div class="logo">⚙️</div><h2>Firebase 설정이 필요해요</h2>
+  <p class="hint">index.html 안의 <b>firebaseConfig</b> 값을<br>Firebase 콘솔에서 복사해 붙여넣어 주세요.</p></div>`;
+  throw new Error("firebaseConfig 미설정");
+}
+
+/* ---------- Firebase 시작 ---------- */
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = initializeFirestore(fbApp, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+
+/* ---------- 앱 상태 ---------- */
+const state = {
+  user:null, mode:"owner", ownerUid:null, ownerName:"",
+  profile:{ entryYear:DEFAULT_ENTRY_YEAR, subjects:DEFAULT_SUBJECTS, viewers:[] },
+  records:[], loaded:false, tab:"home",
+  filters:{ q:"", sem:"", area:"", subject:"", tag:"" },
+  sum:{ type:"subject", value:"", sem:"" }, sumText:"",
+  form:null, detailId:null
+};
+let unsubs = [];
+let deferredPrompt = null;
+const isOwner = () => state.mode === "owner";
+const entryYear = () => Number(state.profile?.entryYear) || DEFAULT_ENTRY_YEAR;
+const subjectsList = () => (state.profile?.subjects?.length ? state.profile.subjects : DEFAULT_SUBJECTS);
+const recCol = () => collection(db, "users", state.ownerUid, "records");
+const photoCol = () => collection(db, "users", state.ownerUid, "photos");
+const profileRef = () => doc(db, "users", state.ownerUid);
+const allTags = () => { const c={}; state.records.forEach(r=>(r.tags||[]).forEach(t=>c[t]=(c[t]||0)+1)); return Object.keys(c).sort((a,b)=>c[b]-c[a]); };
+
+/* ---------- 로그인 ---------- */
+getRedirectResult(auth).catch(e => console.warn("redirect", e));
+
+function loginErr(e){
+  const m = {
+    "auth/unauthorized-domain":"Firebase > Authentication > 설정 > 승인된 도메인에 이 주소를 추가해 주세요",
+    "auth/network-request-failed":"인터넷 연결을 확인해 주세요",
+    "auth/invalid-credential":"이메일 또는 비밀번호가 맞지 않아요",
+    "auth/invalid-email":"이메일 형식을 확인해 주세요",
+    "auth/email-already-in-use":"이미 가입된 이메일이에요. [로그인]을 눌러 주세요",
+    "auth/weak-password":"비밀번호는 6자 이상이어야 해요",
+    "auth/operation-not-allowed":"Firebase에서 이 로그인 방식을 켜 주세요",
+    "auth/too-many-requests":"잠시 후 다시 시도해 주세요"
+  };
+  return m[e.code] || ("로그인 오류: " + (e.code || e.message));
+}
+async function loginGoogle(){
+  const p = new GoogleAuthProvider();
+  p.setCustomParameters({ prompt:"select_account" });
+  try { await signInWithPopup(auth, p); }
+  catch(e){
+    if (["auth/popup-blocked","auth/operation-not-supported-in-this-environment"].includes(e.code)) {
+      try { await signInWithRedirect(auth, p); } catch(e2){ toast(loginErr(e2)); }
+    } else if (!["auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e.code)) toast(loginErr(e));
+  }
+}
+async function loginEmail(signup){
+  const email = $("#lEmail").value.trim(), pw = $("#lPw").value;
+  if (!email || !pw) return toast("이메일과 비밀번호를 입력해 주세요");
+  try { signup ? await createUserWithEmailAndPassword(auth, email, pw) : await signInWithEmailAndPassword(auth, email, pw); }
+  catch(e){ toast(loginErr(e)); }
+}
+function renderLogin(){
+  $("#app").innerHTML = `<div class="center">
+    <div class="logo">📒</div><h2 style="margin:8px 0">학생부 활동 기록</h2>
+    <p class="hint" style="font-size:15px">수업·수행평가·동아리·진로 활동을<br>30초 만에 기록하고, 상담·면접 때 꺼내 써요.</p>
+    <button class="btn pri block" style="max-width:360px;margin-top:22px" data-act="loginGoogle">구글 계정으로 로그인</button>
+    <details style="margin-top:18px;max-width:360px;width:100%;text-align:left">
+      <summary class="hint">이메일로 로그인 (구글 로그인이 막힐 때)</summary>
+      <input type="email" id="lEmail" placeholder="이메일" autocomplete="username" style="margin-top:10px">
+      <input type="password" id="lPw" placeholder="비밀번호 (6자 이상)" autocomplete="current-password" style="margin-top:8px">
+      <div class="row" style="margin-top:8px"><button class="btn" data-act="loginEmail">로그인</button><button class="btn" data-act="signupEmail">처음 가입</button></div>
+    </details>
+    <p class="hint" style="margin-top:26px">Family Link 계정은 처음 로그인할 때<br>부모님 폰에서 승인이 필요할 수 있어요.</p>
+  </div>`;
+}
+
+/* 로그인한 사람이 '아이(주인)'인지 '엄마(읽기 전용)'인지 판단 */
+async function decideMode(user){
+  const email = (user.email || "").toLowerCase();
+  const key = "hs_mode_" + user.uid;
+  try {
+    let share = null;
+    if (email) { const s = await getDoc(doc(db, "shares", email)); if (s.exists()) share = s.data(); }
+    if (share) { state.mode="viewer"; state.ownerUid=share.ownerUid; state.ownerName=share.ownerName||""; }
+    else { state.mode="owner"; state.ownerUid=user.uid; state.ownerName=user.displayName||""; }
+    localStorage.setItem(key, JSON.stringify({ mode:state.mode, ownerUid:state.ownerUid, ownerName:state.ownerName }));
+  } catch(e) {
+    // 오프라인 등으로 확인 실패 → 마지막으로 알던 모드 사용
+    const c = JSON.parse(localStorage.getItem(key) || "null");
+    if (c) Object.assign(state, c); else { state.mode="owner"; state.ownerUid=user.uid; }
+  }
+}
+
+function startListeners(){
+  unsubs.push(onSnapshot(profileRef(), snap => {
+    if (!snap.exists()) {
+      if (isOwner() && !snap.metadata.fromCache) {
+        setDoc(profileRef(), { name:state.user.displayName||"", email:state.user.email||"", entryYear:DEFAULT_ENTRY_YEAR,
+          subjects:DEFAULT_SUBJECTS, viewers:[], lastExport:0, createdAt:Date.now() }, { merge:true }).catch(()=>{});
+      }
+    } else {
+      state.profile = { entryYear:DEFAULT_ENTRY_YEAR, subjects:DEFAULT_SUBJECTS, viewers:[], ...snap.data() };
+    }
+    render();
+  }, err => toast("설정 불러오기 오류: " + err.code)));
+
+  unsubs.push(onSnapshot(recCol(), snap => {
+    state.records = snap.docs.map(d => ({ id:d.id, ...d.data() }))
+      .sort((a,b) => (b.date||"").localeCompare(a.date||"") || (b.createdAt||0) - (a.createdAt||0));
+    state.loaded = true;
+    render();
+  }, err => { state.loaded = true; render(); toast(err.code === "permission-denied" ? "볼 권한이 없어요 (공유 설정 확인)" : "불러오기 오류: " + err.code); }));
+}
+
+onAuthStateChanged(auth, async user => {
+  unsubs.forEach(u => u()); unsubs = [];
+  state.user = user; state.records = []; state.loaded = false;
+  hideSheet();
+  if (!user) { renderLogin(); return; }
+  $("#app").innerHTML = `<div class="center"><div class="logo">📒</div><p class="hint">불러오는 중…</p></div>`;
+  await decideMode(user);
+  startListeners();
+});
+
+/* =========================================================
+   화면 그리기
+   ========================================================= */
+function render(){
+  if (!state.user) return;
+  const app = $("#app");
+  const views = { home:vHome, fill:vFill, browse:vBrowse, summary:vSummary, settings:vSettings };
+  app.innerHTML = header() + `<main>${state.loaded ? views[state.tab]() : '<div class="empty">불러오는 중…</div>'}</main>` + nav()
+    + (isOwner() && state.tab !== "home" && state.tab !== "settings" ? `<button class="fab" data-act="new" aria-label="새 기록">＋</button>` : "");
+  if (state.tab === "browse" && state.loaded) renderBrowseList();
+}
+
+function header(){
+  const title = { home:"활동 기록", fill:"채우기", browse:"보기", summary:"정리", settings:"설정" }[state.tab];
+  return (state.mode === "viewer" ? `<div class="viewbar">👀 읽기 전용 · ${esc(state.ownerName || "아이")}의 기록</div>` : "")
+    + `<header class="top"><h1>${title}</h1><button class="iconbtn" data-act="tab" data-v="settings" aria-label="설정">⚙️</button></header>`;
+}
+function nav(){
+  const inc = state.records.filter(isIncomplete).length;
+  const items = [["home","🏠","홈"],["fill","✍️","채우기"],["browse","🗂️","보기"],["summary","📋","정리"]];
+  return `<nav class="bottom">${items.map(([k,i,l]) =>
+    `<button class="${state.tab===k?"on":""}" data-act="tab" data-v="${k}"><span class="ic">${i}</span>${l}${k==="fill"&&inc?`<span class="badge">${inc}</span>`:""}</button>`
+  ).join("")}</nav>`;
+}
+
+function recCard(r, act="open"){
+  const a = AREAS.find(x => x.k === r.area);
+  const miss = [!r.why&&"WHY", !r.how&&"HOW", !r.soWhat&&"SO WHAT"].filter(Boolean);
+  return `<div class="card rec" role="button" data-act="${act}" data-id="${r.id}">
+    <div class="meta"><span>${a?a.i:""} ${esc(r.area)}${r.subject?" · "+esc(r.subject):""}</span><span>· ${esc(r.date)}</span>
+      ${act==="fill" ? miss.map(m=>`<span class="pill warn">${m}</span>`).join("") : (miss.length?'<span class="pill warn">채우기</span>':"")}
+      ${r.photoCount?`<span class="pill">📷 ${r.photoCount}</span>`:""}</div>
+    <div class="t">${esc(r.title)}</div><div class="w">${esc(r.what)}</div>
+    ${r.tags?.length?`<div class="meta" style="margin-top:6px">${r.tags.map(t=>`<span class="pill">#${esc(t)}</span>`).join("")}</div>`:""}
+  </div>`;
+}
+
+/* ---- 홈 ---- */
+function vHome(){
+  const inc = state.records.filter(isIncomplete).length;
+  const cur = guessGS(todayStr(), entryYear());
+  const thisSem = state.records.filter(r => r.grade===cur.grade && r.semester===cur.semester).length;
+  let h = isOwner()
+    ? `<button class="bigadd" data-act="new">＋ 기록</button><div class="hint" style="text-align:center">영역 · 제목 · 무엇을 했나 — 30초면 끝</div>`
+    : `<div class="card">👀 ${esc(state.ownerName||"아이")}의 활동 기록을 보고 있어요. 수정은 할 수 없어요.</div>`;
+  h += `<div class="stats">
+    <div class="stat"><b>${state.records.length}</b><span>전체 기록</span></div>
+    <div class="stat"><b>${thisSem}</b><span>${cur.grade}학년 ${cur.semester}학기</span></div>
+    <div class="stat" role="button" data-act="tab" data-v="fill" style="cursor:pointer"><b style="color:${inc?"var(--warn)":"var(--ok)"}">${inc}</b><span>채울 기록</span></div></div>`;
+  const last = Number(state.profile.lastExport) || 0;
+  if (isOwner() && state.records.length >= 10 && Date.now() - last > 1000*60*60*24*90) {
+    h += `<div class="warnbox">💾 기록은 Firebase에 자동 저장돼요. 그래도 학기마다 한 번 <b>백업 파일</b>을 받아 두면 더 안전해요.
+      <div style="margin-top:8px"><button class="btn sm" data-act="export">지금 백업 받기</button></div></div>`;
+  }
+  h += `<div class="sec">최근 기록</div>`;
+  h += state.records.length ? state.records.slice(0,5).map(r=>recCard(r)).join("")
+    : `<div class="empty">아직 기록이 없어요.<br>${isOwner()?"오늘 수업에서 기억나는 것 하나를 적어 보세요!":""}</div>`;
+  return h;
+}
+
+/* ---- 채우기 ---- */
+function vFill(){
+  const list = state.records.filter(isIncomplete);
+  return `<div class="hint" style="font-size:14px;margin-top:0">WHY·HOW·SO WHAT 중 빈 칸이 있는 기록이에요. 주말에 하나씩 채워요.</div>
+    ${list.length ? list.map(r=>recCard(r, isOwner()?"fill":"open")).join("") : `<div class="empty">🎉 모두 채웠어요!</div>`}`;
+}
+
+/* ---- 보기 ---- */
+function opt(v, label, cur){ return `<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(label)}</option>`; }
+function vBrowse(){
+  const f = state.filters;
+  const sems = [...new Set(state.records.map(r=>`${r.grade}-${r.semester}`))].sort();
+  const subs = [...new Set(state.records.map(r=>r.subject).filter(Boolean))].sort();
+  return `<input type="search" id="q" placeholder="🔍 검색 (제목·내용·책·태그)" value="${esc(f.q)}">
+    <div class="row" style="margin-top:8px">
+      <select data-f="sem">${opt("","학기 전체",f.sem)}${sems.map(s=>opt(s,`${s.split("-")[0]}학년 ${s.split("-")[1]}학기`,f.sem)).join("")}</select>
+      <select data-f="area">${opt("","영역 전체",f.area)}${AREAS.map(a=>opt(a.k,a.i+" "+a.k,f.area)).join("")}</select></div>
+    <div class="row" style="margin-top:8px">
+      <select data-f="subject">${opt("","과목 전체",f.subject)}${subs.map(s=>opt(s,s,f.subject)).join("")}</select>
+      <select data-f="tag">${opt("","태그 전체",f.tag)}${allTags().map(t=>opt(t,"#"+t,f.tag)).join("")}</select></div>
+    <div id="blist"></div>`;
+}
+function filtered(){
+  const f = state.filters, q = f.q.trim().toLowerCase();
+  return state.records.filter(r =>
+    (!f.sem || `${r.grade}-${r.semester}` === f.sem) && (!f.area || r.area === f.area) &&
+    (!f.subject || r.subject === f.subject) && (!f.tag || (r.tags||[]).includes(f.tag)) &&
+    (!q || [r.title,r.what,r.why,r.how,r.soWhat,r.subject,r.area,r.book?.title,r.book?.author,(r.tags||[]).join(" ")].join(" ").toLowerCase().includes(q)));
+}
+function renderBrowseList(){
+  const el = $("#blist"); if (!el) return;
+  const list = filtered();
+  el.innerHTML = `<div class="hint">${list.length}개</div>` + (list.length ? list.map(r=>recCard(r)).join("") : `<div class="empty">조건에 맞는 기록이 없어요</div>`);
+}
+
+/* ---- 정리 (상담·면접용) ---- */
+function recText(r){
+  const L = [`■ ${r.date} (${r.grade}학년 ${r.semester}학기) · ${r.area}${r.subject?" · "+r.subject:""}`,
+    `제목: ${r.title}`,
+    `WHAT(무엇을): ${r.what||"-"}`,
+    `WHY(왜): ${r.why||"(아직 안 채움)"}`,
+    `HOW(어떻게): ${r.how||"(아직 안 채움)"}`,
+    `SO WHAT(배우고 달라진 점): ${r.soWhat||"(아직 안 채움)"}`];
+  if (r.book?.title) L.push(`관련 책: 『${r.book.title}』${r.book.author?" – "+r.book.author:""}`);
+  if (r.tags?.length) L.push(`태그: ${r.tags.map(t=>"#"+t).join(" ")}`);
+  return L.join("\n");
+}
+function vSummary(){
+  const s = state.sum;
+  const values = s.type==="subject" ? [...new Set(state.records.map(r=>r.subject).filter(Boolean))].sort()
+    : s.type==="tag" ? allTags() : AREAS.map(a=>a.k);
+  if (s.value && !values.includes(s.value)) s.value = "";
+  const sems = [...new Set(state.records.map(r=>`${r.grade}-${r.semester}`))].sort();
+  let h = `<div class="chips">${[["subject","과목별"],["tag","태그별"],["area","영역별"]].map(([k,l])=>
+      `<button class="chip ${s.type===k?"on":""}" data-act="sumType" data-v="${k}">${l}</button>`).join("")}</div>
+    <div class="row" style="margin-top:10px">
+      <select data-s="value">${opt("", s.type==="subject"?"과목 선택":s.type==="tag"?"태그 선택":"영역 선택", s.value)}${values.map(v=>opt(v, s.type==="tag"?"#"+v:v, s.value)).join("")}</select>
+      <select data-s="sem">${opt("","학기 전체",s.sem)}${sems.map(x=>opt(x,`${x.split("-")[0]}학년 ${x.split("-")[1]}학기`,s.sem)).join("")}</select></div>`;
+  if (!s.value) { state.sumText = ""; return h + `<div class="empty">과목·태그·영역을 고르면<br>WHAT → WHY → HOW → SO WHAT 순서로 이어서 보여줘요.</div>`; }
+  const list = state.records.filter(r =>
+      (s.type==="subject" ? r.subject===s.value : s.type==="tag" ? (r.tags||[]).includes(s.value) : r.area===s.value) &&
+      (!s.sem || `${r.grade}-${r.semester}`===s.sem))
+    .slice().sort((a,b)=>(a.date||"").localeCompare(b.date||""));   // 시간 순서로
+  if (!list.length) { state.sumText=""; return h + `<div class="empty">해당 기록이 없어요</div>`; }
+  const label = s.type==="subject" ? `과목: ${s.value}` : s.type==="tag" ? `태그: #${s.value}` : `영역: ${s.value}`;
+  const books = [...new Set(list.filter(r=>r.book?.title).map(r=>`『${r.book.title}』${r.book.author?" – "+r.book.author:""}`))];
+  const incN = list.filter(isIncomplete).length;
+  state.sumText = `[${label}] 활동 정리 — 총 ${list.length}건 (${list[0].date} ~ ${list[list.length-1].date})\n\n`
+    + list.map(recText).join("\n\n")
+    + (books.length ? `\n\n📚 관련 책 모음\n${books.map(b=>"- "+b).join("\n")}` : "");
+  return h + `${incN?`<div class="warnbox">아직 안 채운 기록이 ${incN}개 있어요. 채우면 정리가 더 풍성해져요.</div>`:""}
+    <button class="btn pri block" style="margin-top:10px" data-act="copySum">📋 전체 복사</button>
+    <pre class="out">${esc(state.sumText)}</pre>`;
+}
+
+/* ---- 설정 ---- */
+function vSettings(){
+  const u = state.user;
+  let h = `<div class="card"><div class="meta">로그인 계정</div><div style="font-weight:700">${esc(u.displayName||"")}</div><div class="hint" style="margin-top:0">${esc(u.email||"")}</div>
+    <div class="hint">${isOwner()?"✏️ 기록장 주인":"👀 읽기 전용 (공유받은 계정)"}</div>
+    <button class="btn sm" style="margin-top:10px" data-act="logout">로그아웃</button></div>`;
+  if (deferredPrompt) h += `<button class="btn pri block" data-act="install">📲 휴대폰에 앱 설치</button>`;
+  if (!isOwner()) return h + `<p class="hint">v${APP_VERSION}</p>`;
+  const ey = entryYear();
+  h += `<div class="sec">학년 자동 계산</div><div class="card">
+      <label class="l" style="margin-top:0">고1 입학 연도</label>
+      <select id="sEntry">${[2025,2026,2027,2028,2029].map(y=>`<option value="${y}" ${y===ey?"selected":""}>${y}년 3월 입학</option>`).join("")}</select>
+      <div class="hint">날짜를 보고 학년·학기를 자동으로 채워요 (3~8월 1학기, 9~2월 2학기).</div></div>
+    <div class="sec">과목 목록</div><div class="card">
+      <textarea id="sSubjects" rows="4">${esc(subjectsList().join(", "))}</textarea>
+      <div class="hint">쉼표(,)로 구분해요. 2학년 선택과목이 정해지면 여기에 추가하세요.</div>
+      <button class="btn sm" style="margin-top:8px" data-act="saveSubjects">과목 저장</button></div>
+    <div class="sec">가족 공유 (읽기 전용)</div><div class="card">
+      ${(state.profile.viewers||[]).length ? state.profile.viewers.map(v=>`<div class="list-item"><span>👀 ${esc(v)}</span><button class="btn sm danger" data-act="delViewer" data-v="${esc(v)}">해제</button></div>`).join("") : `<div class="hint" style="margin-top:0">아직 공유한 사람이 없어요.</div>`}
+      <div class="row" style="margin-top:10px"><input type="email" id="sViewer" placeholder="엄마 구글 이메일"><button class="btn sm" style="flex:0 0 auto" data-act="addViewer">추가</button></div>
+      <div class="hint">추가한 사람이 이 앱 주소에서 그 구글 계정으로 로그인하면, 기록을 볼 수만 있어요.</div></div>
+    <div class="sec">백업</div><div class="card">
+      <div class="hint" style="margin-top:0">기록은 Firebase에 자동 저장돼요. 학기마다 한 번 백업 파일을 받아 두면 더 안전해요.${state.profile.lastExport?`<br>마지막 백업: ${new Date(state.profile.lastExport).toLocaleDateString("ko-KR")}`:""}</div>
+      <label style="display:flex;gap:8px;align-items:center;margin:10px 0;font-size:15px"><input type="checkbox" id="sWithPhotos" checked style="width:20px;height:20px"> 사진도 포함</label>
+      <div class="row"><button class="btn sm" data-act="export">💾 백업 파일 받기</button><button class="btn sm" data-act="importPick">📂 백업 가져오기</button></div>
+      <input type="file" id="importFile" accept="application/json,.json" class="hidden"></div>
+    <div class="warnbox">✋ 이 앱은 내 활동을 내 말로 남기는 메모장이에요. 실제로 한 활동만, 있는 그대로 적어요.</div>
+    <p class="hint">v${APP_VERSION}</p>`;
+  return h;
+}
+
+/* =========================================================
+   기록 입력 / 수정 시트
+   ========================================================= */
+function showSheet(){
+  if (sheet.classList.contains("hidden")) history.pushState({ sheet:1 }, "");
+  sheet.classList.remove("hidden"); document.body.style.overflow = "hidden";
+}
+function hideSheet(){ sheet.classList.add("hidden"); sheet.innerHTML=""; state.form=null; state.detailId=null; document.body.style.overflow=""; }
+function closeSheet(){ if (history.state?.sheet) history.back(); else hideSheet(); }
+window.addEventListener("popstate", () => { if (!sheet.classList.contains("hidden")) hideSheet(); });
+
+function blankForm(){
+  const d = todayStr(), gs = guessGS(d, entryYear());
+  return { id:null, area:localStorage.getItem("hs_lastArea")||"", subject:"", title:"", what:"", why:"", how:"", soWhat:"",
+    date:d, grade:gs.grade, semester:gs.semester, gsTouched:false, bookTitle:"", bookAuthor:"", tags:"",
+    photosNew:[], photosExisting:[], photosDelete:[], more:false, loadingPhotos:false };
+}
+function openNew(){
+  if (!isOwner()) return;
+  state.form = blankForm();
+  try {   // 작성하다 닫힌 초안 복구
+    const dr = JSON.parse(localStorage.getItem("hs_draft") || "null");
+    if (dr && (dr.title || dr.what)) { Object.assign(state.form, dr, { photosNew:[], photosExisting:[], photosDelete:[], id:null }); toast("작성하던 기록을 불러왔어요"); }
+  } catch {}
+  showSheet(); renderForm();
+  setTimeout(() => { if (state.form?.area) $("#fTitle")?.focus(); }, 150);
+}
+function openEdit(id, focusEmpty=false){
+  const r = state.records.find(x => x.id === id); if (!r || !isOwner()) return;
+  state.detailId = null;
+  state.form = { id:r.id, area:r.area, subject:r.subject||"", title:r.title||"", what:r.what||"", why:r.why||"", how:r.how||"", soWhat:r.soWhat||"",
+    date:r.date, grade:r.grade, semester:r.semester, gsTouched:true, bookTitle:r.book?.title||"", bookAuthor:r.book?.author||"",
+    tags:(r.tags||[]).map(t=>"#"+t).join(" "), photosNew:[], photosExisting:[], photosDelete:[], more:true, loadingPhotos:!!r.photoCount };
+  showSheet(); renderForm();
+  if (r.photoCount) loadPhotos(r.id).then(ps => { if (state.form?.id===r.id) { state.form.photosExisting=ps; state.form.loadingPhotos=false; refreshPhotos(); } })
+    .catch(() => { if (state.form) { state.form.loadingPhotos=false; refreshPhotos(); } });
+  if (focusEmpty) setTimeout(() => { const el = ["fWhy","fHow","fSoWhat"].map(i=>document.getElementById(i)).find(e=>e && !e.value); el?.scrollIntoView({block:"center"}); el?.focus(); }, 200);
+}
+
+function renderForm(){
+  const f = state.form; if (!f) return;
+  const showSub = SUBJECT_AREAS.includes(f.area);
+  const recentTags = allTags().slice(0, 12);
+  sheet.innerHTML = `
+  <div class="sh-head"><button class="iconbtn" data-act="closeForm" aria-label="닫기">✕</button><strong>${f.id?"기록 수정":"새 기록"}</strong><span style="width:44px"></span></div>
+  <div class="sh-body">
+    <label class="l">영역 *</label>
+    <div class="areas">${AREAS.map(a=>`<button class="area ${f.area===a.k?"on":""}" data-act="fArea" data-v="${a.k}"><span class="ic">${a.i}</span>${a.k}</button>`).join("")}</div>
+    ${showSub ? `<label class="l">과목${["교과","수행평가"].includes(f.area)?"":" (선택)"}</label>
+      <div class="chips scroll">${subjectsList().map(s=>`<button class="chip ${f.subject===s?"on":""}" data-act="fSub" data-v="${esc(s)}">${esc(s)}</button>`).join("")}</div>` : ""}
+    <label class="l" for="fTitle">제목 *</label>
+    <input type="text" id="fTitle" maxlength="60" placeholder="예) 탄소중립 모둠 발표" value="${esc(f.title)}">
+    <label class="l" for="fWhat">WHAT · 무엇을 했나 *</label>
+    <textarea id="fWhat" rows="2" placeholder="한두 줄이면 충분해요">${esc(f.what)}</textarea>
+    <div class="hint">📅 ${esc(f.date)} · ${f.grade}학년 ${f.semester}학기</div>
+    <button class="more" data-act="fMore">${f.more ? "▲ 접기" : "▼ 더 쓰기 (WHY·HOW·SO WHAT · 책 · 태그 · 사진)"}</button>
+    <div class="${f.more?"":"hidden"}">
+      <div class="row">
+        <div style="flex:1.4"><label class="l">날짜</label><input type="date" id="fDate" value="${esc(f.date)}"></div>
+        <div><label class="l">학년</label><select id="fGrade">${[1,2,3].map(g=>`<option value="${g}" ${g==f.grade?"selected":""}>${g}학년</option>`).join("")}</select></div>
+        <div><label class="l">학기</label><select id="fSem">${[1,2].map(s=>`<option value="${s}" ${s==f.semester?"selected":""}>${s}학기</option>`).join("")}</select></div>
+      </div>
+      <label class="l" for="fWhy">WHY · 왜 했나</label>
+      <textarea id="fWhy" rows="2" placeholder="계기, 궁금했던 점, 수업의 어떤 내용과 연결되나">${esc(f.why)}</textarea>
+      ${f.area==="독서"?`<div class="hint">💡 수업 중 어떤 주제와 연결해서 읽었는지 적어 두면 좋아요.</div>`:""}
+      <label class="l" for="fHow">HOW · 어떻게 했나</label>
+      <textarea id="fHow" rows="2" placeholder="찾은 자료, 방법, 내 역할, 어려웠던 점과 해결">${esc(f.how)}</textarea>
+      <label class="l" for="fSoWhat">SO WHAT · 배우고 달라진 점</label>
+      <textarea id="fSoWhat" rows="2" placeholder="새로 알게 된 것, 생각이 바뀐 점, 다음에 해 보고 싶은 것">${esc(f.soWhat)}</textarea>
+      <div class="row">
+        <div style="flex:1.5"><label class="l" for="fBook">관련 책</label><input type="text" id="fBook" placeholder="도서명" value="${esc(f.bookTitle)}"></div>
+        <div><label class="l" for="fAuthor">저자</label><input type="text" id="fAuthor" placeholder="저자" value="${esc(f.bookAuthor)}"></div>
+      </div>
+      <label class="l" for="fTags">진로 키워드 태그</label>
+      <input type="text" id="fTags" placeholder="#행정 #환경 #AI" value="${esc(f.tags)}">
+      ${recentTags.length?`<div class="chips" style="margin-top:8px">${recentTags.map(t=>`<button class="chip sm" data-act="fTag" data-v="${esc(t)}">#${esc(t)}</button>`).join("")}</div>`:""}
+      <label class="l">사진 (최대 ${MAX_PHOTOS}장 · 자동으로 줄여서 저장)</label>
+      <div class="photos" id="fPhotos">${photoThumbs()}</div>
+      <input type="file" id="fFile" accept="image/*" multiple class="hidden">
+    </div>
+    <p class="hint" style="margin-top:22px">✋ 실제로 한 활동만, 내 말로 적어요. 빈 칸은 나중에 채워도 돼요.</p>
+  </div>
+  <div class="sh-foot"><div class="in"><button class="btn pri" data-act="fSave">저장</button></div></div>`;
+}
+function photoCountNow(){ const f=state.form; return f.photosExisting.filter(p=>!f.photosDelete.includes(p.id)).length + f.photosNew.length; }
+function photoThumbs(){
+  const f = state.form;
+  let h = f.photosExisting.filter(p=>!f.photosDelete.includes(p.id))
+    .map(p=>`<div class="ph"><img src="${p.data}" alt="" data-act="zoom"><button class="x" data-act="fPhDel" data-kind="e" data-v="${p.id}">✕</button></div>`).join("");
+  h += f.photosNew.map((p,i)=>`<div class="ph"><img src="${p.data}" alt="" data-act="zoom"><button class="x" data-act="fPhDel" data-kind="n" data-v="${i}">✕</button></div>`).join("");
+  if (f.loadingPhotos) h += `<div class="addph">불러오는 중</div>`;
+  else if (photoCountNow() < MAX_PHOTOS) h += `<button class="addph" data-act="fPhAdd"><b>＋</b>사진</button>`;
+  return h;
+}
+function refreshPhotos(){ const el = $("#fPhotos"); if (el) el.innerHTML = photoThumbs(); }
+
+/* 입력칸 값을 state.form 으로 옮기기 (다시 그리기 전에 호출) */
+function syncForm(){
+  const f = state.form; if (!f) return;
+  const v = id => document.getElementById(id)?.value;
+  f.title = v("fTitle") ?? f.title; f.what = v("fWhat") ?? f.what;
+  f.why = v("fWhy") ?? f.why; f.how = v("fHow") ?? f.how; f.soWhat = v("fSoWhat") ?? f.soWhat;
+  f.date = v("fDate") || f.date; f.grade = Number(v("fGrade") || f.grade); f.semester = Number(v("fSem") || f.semester);
+  f.bookTitle = v("fBook") ?? f.bookTitle; f.bookAuthor = v("fAuthor") ?? f.bookAuthor; f.tags = v("fTags") ?? f.tags;
+}
+function saveDraft(){
+  const f = state.form; if (!f || f.id) return;
+  syncForm();
+  const { area,subject,title,what,why,how,soWhat,bookTitle,bookAuthor,tags } = f;
+  localStorage.setItem("hs_draft", JSON.stringify({ area,subject,title,what,why,how,soWhat,bookTitle,bookAuthor,tags }));
+}
+function closeForm(){
+  syncForm();
+  const f = state.form;
+  if (f && !f.id && (f.title || f.what || f.photosNew.length)) {
+    if (!confirm("작성 중인 기록을 지울까요?")) return;
+    localStorage.removeItem("hs_draft");
+  }
+  closeSheet();
+}
+
+/* 사진 자동 압축: 긴 변 1024px, JPEG 70% → 필요하면 더 줄임 (약 300KB 이하) */
+function loadImage(file){
+  return new Promise((res, rej) => { const url = URL.createObjectURL(file); const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); res(img); }; img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("이미지를 열 수 없어요")); }; img.src = url; });
+}
+async function compressImage(file){
+  const img = await loadImage(file);
+  let max = 1024, q = 0.7, data = "", w = 0, h = 0;
+  const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
+  for (let i = 0; i < 6; i++) {
+    const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    w = Math.round(img.naturalWidth * scale); h = Math.round(img.naturalHeight * scale);
+    canvas.width = w; canvas.height = h; ctx.fillStyle = "#fff"; ctx.fillRect(0,0,w,h); ctx.drawImage(img, 0, 0, w, h);
+    data = canvas.toDataURL("image/jpeg", q);
+    if (data.length < 400000) break;          // base64 40만 자 ≈ 300KB
+    max = Math.round(max * 0.8); q = Math.max(0.45, q - 0.08);
+  }
+  return { data, w, h };
+}
+async function addPhotos(files){
+  const f = state.form; if (!f) return;
+  const room = MAX_PHOTOS - photoCountNow();
+  const list = [...files].slice(0, room);
+  if (files.length > room) toast(`사진은 최대 ${MAX_PHOTOS}장까지예요`);
+  for (const file of list) {
+    try { f.photosNew.push(await compressImage(file)); refreshPhotos(); }
+    catch(e){ toast("사진을 처리하지 못했어요 (" + e.message + ")"); }
+  }
+}
+function loadPhotos(recordId){
+  return getDocs(query(photoCol(), where("recordId", "==", recordId))).then(qs => qs.docs.map(d => ({ id:d.id, ...d.data() })));
+}
+
+/* 저장: 오프라인이어도 바로 닫고, 연결되면 자동 동기화 */
+function saveForm(){
+  syncForm();
+  const f = state.form;
+  if (!f.area) return toast("영역을 골라 주세요");
+  if (!f.title.trim()) { $("#fTitle")?.focus(); return toast("제목을 써 주세요"); }
+  if (!f.what.trim()) { $("#fWhat")?.focus(); return toast("WHAT(무엇을 했나)을 써 주세요"); }
+  const ref = f.id ? doc(recCol(), f.id) : doc(recCol());
+  const old = f.id ? state.records.find(r => r.id === f.id) : null;
+  const now = Date.now();
+  const data = {
+    date:f.date, grade:Number(f.grade), semester:Number(f.semester), area:f.area,
+    subject: SUBJECT_AREAS.includes(f.area) ? f.subject : "",
+    title:f.title.trim(), what:f.what.trim(), why:f.why.trim(), how:f.how.trim(), soWhat:f.soWhat.trim(),
+    book:{ title:f.bookTitle.trim(), author:f.bookAuthor.trim() }, tags:parseTags(f.tags),
+    photoCount: photoCountNow(), incomplete:false, createdAt: old?.createdAt || now, updatedAt: now
+  };
+  data.incomplete = isIncomplete(data);
+  const batch = writeBatch(db);
+  batch.set(ref, data);
+  f.photosNew.forEach(p => batch.set(doc(photoCol()), { recordId:ref.id, data:p.data, w:p.w, h:p.h, createdAt:now }));
+  f.photosDelete.forEach(pid => batch.delete(doc(photoCol(), pid)));
+  batch.commit().catch(e => toast("저장 오류: " + e.code + " — 다시 시도해 주세요"));
+  localStorage.setItem("hs_lastArea", f.area);
+  if (!f.id) localStorage.removeItem("hs_draft");
+  closeSheet();
+  toast(navigator.onLine ? "저장했어요 ✅" : "저장했어요 · 인터넷 연결되면 자동 동기화");
+}
+
+/* ---- 상세 보기 ---- */
+function openDetail(id){
+  const r = state.records.find(x => x.id === id); if (!r) return;
+  state.detailId = id; state.form = null;
+  const a = AREAS.find(x => x.k === r.area);
+  const dd = v => v ? `<dd>${esc(v)}</dd>` : `<dd class="none">아직 안 채움</dd>`;
+  showSheet();
+  sheet.innerHTML = `
+  <div class="sh-head"><button class="iconbtn" data-act="closeSheet" aria-label="닫기">✕</button><strong>기록</strong>
+    ${isOwner()?`<button class="iconbtn" data-act="edit" data-id="${r.id}" aria-label="수정">✏️</button>`:`<span style="width:44px"></span>`}</div>
+  <div class="sh-body">
+    <div class="meta" style="margin-top:10px"><span>${a?a.i:""} ${esc(r.area)}${r.subject?" · "+esc(r.subject):""}</span><span>· ${esc(r.date)} · ${r.grade}학년 ${r.semester}학기</span></div>
+    <div class="title-big">${esc(r.title)}</div>
+    <dl class="wf"><dt>WHAT · 무엇을</dt>${dd(r.what)}<dt>WHY · 왜</dt>${dd(r.why)}<dt>HOW · 어떻게</dt>${dd(r.how)}<dt>SO WHAT · 배우고 달라진 점</dt>${dd(r.soWhat)}
+      ${r.book?.title?`<dt>관련 책</dt><dd>『${esc(r.book.title)}』${r.book.author?" – "+esc(r.book.author):""}</dd>`:""}
+      ${r.tags?.length?`<dt>태그</dt><dd>${r.tags.map(t=>"#"+esc(t)).join(" ")}</dd>`:""}</dl>
+    ${r.photoCount?`<div class="sec">사진</div><div class="photos" id="dPhotos"><div class="addph">불러오는 중</div></div>`:""}
+  </div>
+  <div class="sh-foot"><div class="in"><button class="btn" data-act="copyOne" data-id="${r.id}">📋 복사</button>
+    ${isOwner()?`<button class="btn danger" data-act="del" data-id="${r.id}">🗑 삭제</button>`:""}</div></div>`;
+  if (r.photoCount) loadPhotos(r.id).then(ps => { const el = $("#dPhotos"); if (el && state.detailId === id)
+      el.innerHTML = ps.length ? ps.map(p=>`<div class="ph"><img src="${p.data}" alt="" data-act="zoom"></div>`).join("") : `<div class="hint">사진이 없어요</div>`; })
+    .catch(() => { const el = $("#dPhotos"); if (el) el.innerHTML = `<div class="hint">사진을 불러오지 못했어요 (인터넷 연결 확인)</div>`; });
+}
+async function deleteRecord(id){
+  if (!confirm("이 기록을 삭제할까요?\n사진도 함께 지워지고, 되돌릴 수 없어요.")) return;
+  const batch = writeBatch(db);
+  batch.delete(doc(recCol(), id));
+  try { (await loadPhotos(id)).forEach(p => batch.delete(doc(photoCol(), p.id))); } catch {}
+  batch.commit().catch(e => toast("삭제 오류: " + e.code));
+  closeSheet(); toast("삭제했어요");
+}
+
+/* ---- 복사 ---- */
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); }
+  catch { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+  toast("복사했어요 📋");
+}
+
+/* ---- 가족 공유 ---- */
+function addViewer(){
+  const email = ($("#sViewer")?.value || "").trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast("이메일 형식을 확인해 주세요");
+  if (email === (state.user.email || "").toLowerCase()) return toast("본인 이메일은 넣을 수 없어요");
+  const batch = writeBatch(db);
+  batch.set(profileRef(), { viewers: arrayUnion(email) }, { merge:true });
+  batch.set(doc(db, "shares", email), { ownerUid:state.ownerUid, ownerName:state.user.displayName || "", createdAt:Date.now() });
+  batch.commit().then(() => toast("공유했어요. 그 계정으로 로그인하면 볼 수 있어요")).catch(e => toast("공유 오류: " + e.code));
+}
+function delViewer(email){
+  if (!confirm(`${email} 공유를 해제할까요?`)) return;
+  const batch = writeBatch(db);
+  batch.set(profileRef(), { viewers: arrayRemove(email) }, { merge:true });
+  batch.delete(doc(db, "shares", email));
+  batch.commit().then(() => toast("해제했어요")).catch(e => toast("해제 오류: " + e.code));
+}
+
+/* ---- 백업 (JSON) ---- */
+async function exportJSON(){
+  const withPhotos = $("#sWithPhotos") ? $("#sWithPhotos").checked : true;
+  toast("백업 파일 만드는 중…");
+  try {
+    let photos = [];
+    if (withPhotos) photos = (await getDocs(photoCol())).docs.map(d => ({ id:d.id, ...d.data() }));
+    const data = { app:"hs-activity-record", version:1, exportedAt:new Date().toISOString(),
+      profile:{ entryYear:entryYear(), subjects:subjectsList() }, records:state.records, photos };
+    const blob = new Blob([JSON.stringify(data)], { type:"application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = `활동기록_백업_${todayStr()}.json`;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    setDoc(profileRef(), { lastExport:Date.now() }, { merge:true }).catch(()=>{});
+    toast(`백업 완료: 기록 ${state.records.length}개${withPhotos?`, 사진 ${photos.length}장`:""}`);
+  } catch(e){ toast("백업 오류: " + (e.code || e.message)); }
+}
+async function importJSON(file){
+  try {
+    const data = JSON.parse(await file.text());
+    if (data.app !== "hs-activity-record" || !Array.isArray(data.records)) throw new Error("이 앱의 백업 파일이 아니에요");
+    const pc = Array.isArray(data.photos) ? data.photos.length : 0;
+    if (!confirm(`기록 ${data.records.length}개${pc?`, 사진 ${pc}장`:""}을 가져올까요?\n같은 기록은 덮어쓰고, 없는 기록은 추가해요.\n(인터넷이 연결된 상태에서 해 주세요)`)) return;
+    toast("가져오는 중…");
+    let batch = writeBatch(db), n = 0, size = 0;
+    const flush = async () => { if (n) { await batch.commit(); batch = writeBatch(db); n = 0; size = 0; } };
+    for (const r of data.records) { const { id, ...rest } = r; if (!id) continue; batch.set(doc(recCol(), id), rest); n++; if (n >= 300) await flush(); }
+    await flush();
+    for (const p of data.photos || []) { const { id, ...rest } = p; if (!id) continue; batch.set(doc(photoCol(), id), rest); n++; size += (rest.data || "").length; if (n >= 300 || size > 6e6) await flush(); }
+    await flush();
+    toast("가져오기 완료 ✅");
+  } catch(e){ toast("가져오기 오류: " + (e.code || e.message)); }
+}
+
+/* =========================================================
+   이벤트 (한 곳에서 처리)
+   ========================================================= */
+const actions = {
+  loginGoogle, loginEmail:()=>loginEmail(false), signupEmail:()=>loginEmail(true),
+  logout:()=>{ if (confirm("로그아웃할까요?")) signOut(auth); },
+  tab:el=>{ state.tab = el.dataset.v; render(); window.scrollTo(0,0); },
+  new:openNew,
+  open:el=>openDetail(el.dataset.id),
+  fill:el=>openEdit(el.dataset.id, true),
+  edit:el=>openEdit(el.dataset.id),
+  del:el=>deleteRecord(el.dataset.id),
+  closeSheet, closeForm,
+  copyOne:el=>{ const r = state.records.find(x=>x.id===el.dataset.id); if (r) copyText(recText(r)); },
+  fArea:el=>{ syncForm(); const f=state.form; f.area=el.dataset.v; if (!SUBJECT_AREAS.includes(f.area)) f.subject=""; renderForm(); saveDraft();
+    if (!f.title) setTimeout(()=>{ if (!SUBJECT_AREAS.includes(f.area)) $("#fTitle")?.focus(); }, 50); },
+  fSub:el=>{ syncForm(); const f=state.form; f.subject = f.subject===el.dataset.v ? "" : el.dataset.v; renderForm(); saveDraft(); },
+  fMore:()=>{ syncForm(); state.form.more=!state.form.more; renderForm(); },
+  fTag:el=>{ const inp=$("#fTags"); const tags=parseTags(inp.value); if (!tags.includes(el.dataset.v)) { tags.push(el.dataset.v); inp.value=tags.map(t=>"#"+t).join(" "); saveDraft(); } },
+  fPhAdd:()=>$("#fFile")?.click(),
+  fPhDel:el=>{ const f=state.form; if (el.dataset.kind==="e") f.photosDelete.push(el.dataset.v); else f.photosNew.splice(Number(el.dataset.v),1); refreshPhotos(); },
+  fSave:saveForm,
+  zoom:el=>{ const v=$("#viewer"); v.innerHTML=`<img src="${el.src}" alt="">`; v.classList.remove("hidden"); },
+  sumType:el=>{ state.sum.type=el.dataset.v; state.sum.value=""; render(); },
+  copySum:()=>{ if (state.sumText) copyText(state.sumText); },
+  saveSubjects:()=>{ const list=[...new Set($("#sSubjects").value.split(/[,\n]/).map(s=>s.trim()).filter(Boolean))];
+    if (!list.length) return toast("과목을 하나 이상 넣어 주세요");
+    setDoc(profileRef(), { subjects:list }, { merge:true }).catch(e=>toast("저장 오류: "+e.code)); toast("과목 목록을 저장했어요"); },
+  addViewer, delViewer:el=>delViewer(el.dataset.v),
+  export:exportJSON, importPick:()=>$("#importFile")?.click(),
+  install:async()=>{ if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt=null; render(); }
+};
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  const fn = actions[el.dataset.act];
+  if (fn) { e.preventDefault(); fn(el, e); }
+});
+$("#viewer").addEventListener("click", () => $("#viewer").classList.add("hidden"));
+
+document.addEventListener("input", e => {
+  if (e.target.id === "q") { state.filters.q = e.target.value; renderBrowseList(); }
+  else if (sheet.contains(e.target) && state.form) saveDraft();
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.f) { state.filters[t.dataset.f] = t.value; renderBrowseList(); }
+  else if (t.dataset.s) { state.sum[t.dataset.s] = t.value; render(); }
+  else if (t.id === "fDate" && state.form) {
+    syncForm(); if (!state.form.gsTouched) Object.assign(state.form, guessGS(state.form.date, entryYear())); renderForm();
+  }
+  else if ((t.id === "fGrade" || t.id === "fSem") && state.form) { state.form.gsTouched = true; syncForm(); }
+  else if (t.id === "fFile") { addPhotos(t.files); t.value = ""; }
+  else if (t.id === "importFile") { if (t.files[0]) importJSON(t.files[0]); t.value = ""; }
+  else if (t.id === "sEntry") { setDoc(profileRef(), { entryYear:Number(t.value) }, { merge:true }).catch(()=>{}); toast("입학 연도를 바꿨어요"); }
+});
+
+/* ---- 설치 & 오프라인 ---- */
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; if (state.tab === "settings") render(); });
+window.addEventListener("offline", () => toast("오프라인이에요 · 기록은 저장되고 나중에 동기화돼요"));
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("./service-worker.js").catch(e => console.warn("SW", e));
+</script>
+</body>
+</html>
