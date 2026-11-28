@@ -7,6 +7,8 @@
 | manifest.json | 앱 이름·아이콘 (휴대폰 설치용) |
 | service-worker.js | 오프라인에서도 앱이 열리게 함 |
 | icon-192.png, icon-512.png | 앱 아이콘 |
+| books.json | 도서 목록 (약 1만 6천 권, 20개 목록 합본, 책 추천용) |
+| papers.json | 10개 대학 DBpia 많이 본 논문 (약 1만 2천 편, 논문·탐구 주제 추천용) |
 | firestore.rules | 보안 규칙 (Firebase 콘솔에 붙여넣기, GitHub에는 안 올려도 됨) |
 
 ---
@@ -27,7 +29,7 @@
 
 ## 2단계. GitHub Pages 올리기 (약 10분)
 - [ ] GitHub에서 새 저장소 만들기 (예: `hs-record`, **Public**)
-- [ ] **Add file → Upload files** 로 5개 파일 올리기: `index.html`, `manifest.json`, `service-worker.js`, `icon-192.png`, `icon-512.png`
+- [ ] **Add file → Upload files** 로 7개 파일 올리기: `index.html`, `manifest.json`, `service-worker.js`, `icon-192.png`, `icon-512.png`, `books.json`, `papers.json`
 - [ ] **Settings → Pages → Branch: main / (root) → Save**
 - [ ] 1~2분 뒤 주소 확인: `https://아이디.github.io/hs-record/`
 - [ ] Firebase **Authentication → 설정 → 승인된 도메인 → 도메인 추가** → `아이디.github.io` 입력

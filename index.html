@@ -94,6 +94,14 @@ details summary{cursor:pointer}
 .list-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 .list-item:last-child{border-bottom:0}
 .title-big{font-size:21px;font-weight:800;margin:8px 0 2px}
+.brec{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.bk{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;color:var(--text)}
+.bk:active{background:var(--card2)}
+.bk.on{border-color:var(--acc);background:rgba(79,140,255,.12)}
+.bk b{font-size:15px}
+.bk .bs{font-size:12px;color:var(--sub);margin-top:1px;display:block}
+.brec-h{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub);margin-top:10px}
+.linkbtn{background:none;border:0;color:var(--acc);font-size:14px;font-weight:700;padding:6px 0}
 </style>
 </head>
 <body>
@@ -119,16 +127,16 @@ import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager
 
 /* ▼▼▼ 1) Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹) 의 firebaseConfig 값을 그대로 붙여넣기 ▼▼▼ */
 const firebaseConfig = {
- apiKey: "AIzaSyDNSmfUKJbcwPH_ex1zU7v3YGtGr3LGIk4",
-  authDomain: "ms-record.firebaseapp.com",
-  projectId: "ms-record",
-  storageBucket: "ms-record.firebasestorage.app",
-  messagingSenderId: "465132381235",
-  appId: "1:465132381235:web:593b42c3cd9987f330af46"
+  apiKey: "여기에_붙여넣기",
+  authDomain: "여기에_붙여넣기.firebaseapp.com",
+  projectId: "여기에_붙여넣기",
+  storageBucket: "여기에_붙여넣기.appspot.com",
+  messagingSenderId: "여기에_붙여넣기",
+  appId: "여기에_붙여넣기"
 };
 /* ▲▲▲ 여기까지만 고치면 됩니다 ▲▲▲ */
 
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.2.0";
 const DEFAULT_ENTRY_YEAR = 2027;           // 고1 입학 연도
 const MAX_PHOTOS = 3;                      // 기록당 사진 최대 장수
 const AREAS = [
@@ -139,6 +147,161 @@ const SUBJECT_AREAS = ["교과","수행평가","독서","탐구"];  // 과목 �
 const DEFAULT_SUBJECTS = ["공통국어1","공통국어2","공통수학1","공통수학2","공통영어1","공통영어2",
   "한국사1","한국사2","통합사회1","통합사회2","통합과학1","통합과학2","과학탐구실험1","과학탐구실험2",
   "정보","기술·가정","체육","음악","미술","제2외국어·한문"];
+
+/* ---------- 선생님 도서 목록 추천 (books.json, AI 없이 목록 안에서만 고름) ---------- */
+const SUBJECT_KW = {   // 과목 → 도서 분류에서 찾을 낱말
+  "국어":["국어","문학","어문","인문","국문","한국문학"],
+  "수학":["수학","통계"],
+  "영어":["영어","영문","외국문학"],
+  "한국사":["역사","한국사","사학"],
+  "통합사회":["사회","경제","정치","법률","법학","경영","지리","윤리","행정"],
+  "통합과학":["과학","물리","화학","생명","지구","천문","환경","생태"],
+  "과학탐구실험":["과학","물리","화학","생명","지구","실험"],
+  "정보":["정보","컴퓨터","컴공","소프트웨어","통신","전자","데이터"],
+  "기술·가정":["기술","공학","기계","식품","의류","아동","생활과학","건축","소비자"],
+  "체육":["체육","스포츠"], "음악":["음악","예술"], "미술":["미술","예술","디자인"],
+  "제2외국어·한문":["외국문학","어문","한문","중문","일문","독문","불문"],
+  "물리":["물리"], "화학":["화학"], "생명과학":["생명","생물"], "지구과학":["지구","천문"],
+  "경제":["경제"], "정치":["정치","법"], "윤리":["윤리","철학"], "세계사":["역사","세계사"], "지리":["지리"]
+};
+const TAG_SYN = {      // 진로 태그 → 함께 찾을 낱말
+  "행정":["행정","정책","공공","정치"], "ai":["인공지능","컴퓨터","소프트웨어","데이터","컴공","로봇"],
+  "인공지능":["인공지능","컴퓨터","데이터","로봇"], "환경":["환경","생태","기후","에너지"],
+  "의학":["의학","의사","의약","간호"], "경영":["경영","경제","기업","마케팅"], "교육":["교육","교사","학교"],
+  "법":["법학","법률","법치"], "공학":["공학","기계","전기","기술"], "심리":["심리","마음"], "언론":["언론","신문방송","미디어"]
+};
+const STOP = new Set(["수업","발표","활동","모둠","수행평가","시간","오늘","관련","대한","대해","내용","정리","조사","보고서","주제","학교","선생님","친구","그리고","에서","으로","하기","했다","했음","읽기","읽고","읽음","독서","감상","느낀","생각"]);
+let BOOKS = null, booksLoading = null;
+const hasW = (str, w) => /^[a-z0-9]+$/.test(w) ? new RegExp(`(^|[^a-z0-9])${w}([^a-z0-9]|$)`).test(str) : str.includes(w);   // 영어 태그(ai 등)는 낱말 단위로
+function loadBooks(){
+  if (BOOKS) return Promise.resolve(BOOKS);
+  if (!booksLoading) booksLoading = fetch("./books.json").then(r => r.json()).then(j => {
+    BOOKS = j.books.map((b,i) => ({ ...b, i, _c:(b.c||[]).join(" ").toLowerCase(), _t:b.t.toLowerCase(), _d:(b.d||"").toLowerCase(), _a:(b.a||"").toLowerCase() }));
+    return BOOKS;
+  }).catch(e => { booksLoading = null; throw e; });
+  return booksLoading;
+}
+function subjectWords(subject){
+  if (!subject) return [];
+  const key = Object.keys(SUBJECT_KW).find(k => subject.replace(/\s/g,"").includes(k));
+  if (key) return SUBJECT_KW[key];
+  const base = subject.replace(/[0-9ⅠⅡⅢ·\s]+$/,"").trim();   // 선택과목: 이름 자체로 찾기
+  return base.length >= 2 ? [base, base.slice(0,2)] : [];
+}
+function recommendBooks(f, limit){
+  if (!BOOKS) return [];
+  const subj = subjectWords(f.subject).map(w=>w.toLowerCase());
+  const tags = parseTags(f.tags).map(t=>t.toLowerCase());
+  const tagWords = tags.map(t => ({ main:t, syn:(TAG_SYN[t]||[]).map(s=>s.toLowerCase()) }));
+  const tokens = [...new Set(`${f.title} ${f.what}`.toLowerCase().split(/[^0-9a-z가-힣]+/)
+    .map(w => w.replace(/(에서|으로|하고|에게|이다|하기|했다|을|를|이|가|은|는|의|에|과|와|도|로)$/,""))
+    .filter(w => w.length >= 2 && !STOP.has(w) && !subj.some(sw => w.includes(sw))))].slice(0, 8);   // 과목 이름(영어 등)은 제목 낱말에서 뺌
+  if (!subj.length && !tags.length && !tokens.length) return [];
+  const out = [];
+  for (const b of BOOKS) {
+    let s = 0, hit = false, subjHit = false, tagHit = false;
+    if (subj.some(w => b._c.includes(w))) { s += 4; hit = subjHit = true; }
+    for (const w of subj) if (w.length >= 2 && b._t.includes(w)) { s += 2; hit = true; break; }
+    for (const tw of tagWords) {
+      if (tw.main.length >= 2) {
+        if (hasW(b._c, tw.main)) { s += 6; hit = tagHit = true; }
+        if (hasW(b._t, tw.main)) { s += 5; hit = tagHit = true; }
+        if (hasW(b._d, tw.main)) { s += 2; hit = tagHit = true; }
+      } else if (b._c.split(/[\s.,·]+/).includes(tw.main)) { s += 6; hit = tagHit = true; }   // 한 글자 태그는 분류 이름과 정확히 같을 때만
+      if (tw.syn.some(w => b._c.includes(w))) { s += 3; hit = tagHit = true; }
+      if (tw.syn.some(w => w.length >= 2 && (b._t.includes(w) || b._d.includes(w)))) { s += 3; hit = tagHit = true; }
+    }
+    const before = s;
+    for (const w of tokens) { if (b._t.includes(w)) { s += 4; hit = true; } else if (b._d.includes(w)) { s += 1.5; hit = true; } }
+    if (!hit) continue;
+    // 과목과 (태그 또는 제목 낱말)이 함께 맞는 책을 앞으로 — 예: 영어 + 환경 → 환경을 다룬 영어원서
+    if (subjHit && (tagHit || s > before)) s += 5;
+    s += (b.s.length - 1) * 0.7 + (b.lv || 0) * 2.5;
+    if (b.s.some(x => !/세종도서|국립중앙|청소년 권장|울산/.test(x))) s += 1;   // 대학·선생님 목록 우선
+    if (s >= 4) out.push([s, b]);
+  }
+  out.sort((a,b) => b[0] - a[0]);
+  return out.slice(0, limit).map(x => x[1]);
+}
+function searchBooks(q){
+  q = q.trim().toLowerCase(); if (!BOOKS || !q) return [];
+  return BOOKS.filter(b => b._t.includes(q) || b._a.includes(q)).sort((a,b) => (a._t.startsWith(q)?0:1) - (b._t.startsWith(q)?0:1) || b.s.length - a.s.length).slice(0, 10);
+}
+function bookBtn(b){
+  const f = state.form, on = f && f.bookTitle === b.t;
+  const where = (b.c||[]).slice(0,2).join(" · ");
+  return `<button class="bk ${on?"on":""}" data-act="pickBook" data-i="${b.i}"><b>${on?"✓ ":""}『${esc(b.t)}』</b>${b.a?` <span class="hint">${esc(b.a)}</span>`:""}
+    <span class="bs">${esc(b.s.slice(0,2).join(", "))}${where?" · "+esc(where):""}</span></button>`;
+}
+let bookRecTimer;
+function updateBookRec(){
+  const el = $("#bookRec"); if (!el || !state.form) return;
+  syncForm();
+  if (!BOOKS) { el.innerHTML = `<div class="hint">📚 선생님 도서 목록 불러오는 중…</div>`; loadBooks().then(updateBookRec).catch(() => { el.innerHTML = `<div class="hint">도서 목록을 불러오지 못했어요 (인터넷 연결 확인)</div>`; }); return; }
+  const n = state.form.bookMore ? 15 : 5;
+  const list = recommendBooks(state.form, n);
+  el.innerHTML = list.length
+    ? `<div class="brec-h"><span>📚 선생님 목록에서 추천 (${state.form.subject?esc(state.form.subject)+" · ":""}${parseTags(state.form.tags).map(t=>"#"+esc(t)).join(" ")||"제목 기준"})</span></div>
+       <div class="brec">${list.map(bookBtn).join("")}</div>
+       ${list.length >= n || state.form.bookMore ? `<button class="linkbtn" data-act="bookMore">${state.form.bookMore?"▲ 접기":"▼ 추천 더 보기"}</button>`:""}`
+    : `<div class="hint">과목을 고르거나 태그·제목을 쓰면 선생님 도서 목록에서 책을 추천해요.</div>`;
+}
+function scheduleBookRec(){ clearTimeout(bookRecTimer); bookRecTimer = setTimeout(() => { updateBookRec(); updatePaperRec(); }, 350); }
+
+/* ---------- 관련 논문·탐구 주제 추천 (papers.json: 10개 대학 DBpia 많이 본 논문) ---------- */
+let PAPERS = null, papersLoading = null;
+function loadPapers(){
+  if (PAPERS) return Promise.resolve(PAPERS);
+  if (!papersLoading) papersLoading = fetch("./papers.json").then(r => r.json()).then(j => {
+    PAPERS = j.papers.map((p,i) => ({ ...p, i, _t:p.t.toLowerCase(), _k:(p.k||[]).join(" ").toLowerCase() }));
+    return PAPERS;
+  }).catch(e => { papersLoading = null; throw e; });
+  return papersLoading;
+}
+function recommendPapers(f, limit){
+  if (!PAPERS) return [];
+  const subj = subjectWords(f.subject).map(w=>w.toLowerCase()).filter(w=>w.length>=2);
+  const tags = parseTags(f.tags).map(t=>t.toLowerCase());
+  const tagWords = tags.map(t => ({ main:t, syn:(TAG_SYN[t]||[]).map(s=>s.toLowerCase()) }));
+  const tokens = [...new Set(`${f.title} ${f.what}`.toLowerCase().split(/[^0-9a-z가-힣]+/)
+    .map(w => w.replace(/(에서|으로|하고|에게|이다|하기|했다|을|를|이|가|은|는|의|에|과|와|도|로)$/,""))
+    .filter(w => w.length >= 2 && !STOP.has(w) && !subj.some(sw => w.includes(sw))))].slice(0, 8);
+  if (!tags.length && !tokens.length) return [];        // 과목만으로는 너무 넓어서 태그나 제목 낱말이 있을 때만
+  const out = [];
+  for (const p of PAPERS) {
+    let s = 0, topic = false;
+    for (const tw of tagWords) {
+      if (tw.main.length >= 2 && hasW(p._k, tw.main)) { s += 6; topic = true; }
+      if (tw.main.length >= 2 && hasW(p._t, tw.main)) { s += 4; topic = true; }
+      if (tw.syn.some(w => p._k.includes(w))) { s += 2.5; topic = true; }
+    }
+    for (const w of tokens) { if (p._k.includes(w)) { s += 5; topic = true; } else if (p._t.includes(w)) { s += 3; topic = true; } }
+    if (!topic) continue;
+    if (subj.some(w => p._k.includes(w) || p._t.includes(w))) s += 2;
+    s += Math.min(p.n || 1, 10) * 0.35;
+    if (s >= 5) out.push([s, p]);
+  }
+  out.sort((a,b) => b[0] - a[0]);
+  return out.slice(0, limit).map(x => x[1]);
+}
+function paperBtn(p){
+  const f = state.form, on = f && f.paperTitle === p.t;
+  return `<button class="bk ${on?"on":""}" data-act="pickPaper" data-i="${p.i}"><b>${on?"✓ ":""}${esc(p.t)}</b>
+    <span class="bs">${(p.k||[]).slice(0,4).map(k=>"#"+esc(k)).join(" ")}</span>
+    <span class="bs">${esc(p.j||"")}${p.y?" · "+esc(p.y):""}${p.n>1?` · ${p.n}개 대학에서 많이 봄`:""}</span></button>`;
+}
+function updatePaperRec(){
+  const el = $("#paperRec"); if (!el || !state.form) return;
+  syncForm();
+  if (!PAPERS) { el.innerHTML = `<div class="hint">🔬 논문 목록 불러오는 중…</div>`; loadPapers().then(updatePaperRec).catch(() => { el.innerHTML = `<div class="hint">논문 목록을 불러오지 못했어요 (인터넷 연결 확인)</div>`; }); return; }
+  const f = state.form, n = f.paperMore ? 8 : 3;
+  const list = recommendPapers(f, n);
+  const chosen = f.paperTitle ? `<div class="hint" style="margin-top:6px">선택한 논문: <b>${esc(f.paperTitle)}</b> <button class="linkbtn" data-act="clearPaper">지우기</button></div>` : "";
+  el.innerHTML = chosen + (list.length
+    ? `<div class="brec">${list.map(paperBtn).join("")}</div>
+       ${list.length >= n || f.paperMore ? `<button class="linkbtn" data-act="paperMore">${f.paperMore?"▲ 접기":"▼ 논문 더 보기"}</button>`:""}`
+    : `<div class="hint">진로 태그(#환경 등)나 제목을 쓰면 대학생들이 많이 본 논문 주제를 보여줘요.</div>`);
+}
 
 /* ---------- 공통 도우미 ---------- */
 const $ = s => document.querySelector(s);
@@ -283,6 +446,7 @@ onAuthStateChanged(auth, async user => {
   $("#app").innerHTML = `<div class="center"><div class="logo">📒</div><p class="hint">불러오는 중…</p></div>`;
   await decideMode(user);
   startListeners();
+  if (state.mode === "owner") setTimeout(() => loadBooks().catch(()=>{}), 1500);   // 도서 목록 미리 받아 두기
 });
 
 /* =========================================================
@@ -372,7 +536,7 @@ function filtered(){
   return state.records.filter(r =>
     (!f.sem || `${r.grade}-${r.semester}` === f.sem) && (!f.area || r.area === f.area) &&
     (!f.subject || r.subject === f.subject) && (!f.tag || (r.tags||[]).includes(f.tag)) &&
-    (!q || [r.title,r.what,r.why,r.how,r.soWhat,r.subject,r.area,r.book?.title,r.book?.author,(r.tags||[]).join(" ")].join(" ").toLowerCase().includes(q)));
+    (!q || [r.title,r.what,r.why,r.how,r.soWhat,r.subject,r.area,r.book?.title,r.book?.author,r.paper?.title,(r.tags||[]).join(" ")].join(" ").toLowerCase().includes(q)));
 }
 function renderBrowseList(){
   const el = $("#blist"); if (!el) return;
@@ -389,6 +553,7 @@ function recText(r){
     `HOW(어떻게): ${r.how||"(아직 안 채움)"}`,
     `SO WHAT(배우고 달라진 점): ${r.soWhat||"(아직 안 채움)"}`];
   if (r.book?.title) L.push(`관련 책: 『${r.book.title}』${r.book.author?" – "+r.book.author:""}`);
+  if (r.paper?.title) L.push(`참고 논문: ${r.paper.title}${r.paper.author?" – "+r.paper.author:""}${r.paper.journal?" ("+r.paper.journal+(r.paper.year?", "+r.paper.year:"")+")":""}`);
   if (r.tags?.length) L.push(`태그: ${r.tags.map(t=>"#"+t).join(" ")}`);
   return L.join("\n");
 }
@@ -466,7 +631,7 @@ function blankForm(){
   const d = todayStr(), gs = guessGS(d, entryYear());
   return { id:null, area:localStorage.getItem("hs_lastArea")||"", subject:"", title:"", what:"", why:"", how:"", soWhat:"",
     date:d, grade:gs.grade, semester:gs.semester, gsTouched:false, bookTitle:"", bookAuthor:"", tags:"",
-    photosNew:[], photosExisting:[], photosDelete:[], more:false, loadingPhotos:false };
+    photosNew:[], photosExisting:[], photosDelete:[], more:false, loadingPhotos:false, bookMore:false, paperMore:false, paperTitle:"", paper:null };
 }
 function openNew(){
   if (!isOwner()) return;
@@ -482,7 +647,7 @@ function openEdit(id, focusEmpty=false){
   const r = state.records.find(x => x.id === id); if (!r || !isOwner()) return;
   state.detailId = null;
   state.form = { id:r.id, area:r.area, subject:r.subject||"", title:r.title||"", what:r.what||"", why:r.why||"", how:r.how||"", soWhat:r.soWhat||"",
-    date:r.date, grade:r.grade, semester:r.semester, gsTouched:true, bookTitle:r.book?.title||"", bookAuthor:r.book?.author||"",
+    date:r.date, grade:r.grade, semester:r.semester, gsTouched:true, bookTitle:r.book?.title||"", bookAuthor:r.book?.author||"", paperTitle:r.paper?.title||"", paper:r.paper||null,
     tags:(r.tags||[]).map(t=>"#"+t).join(" "), photosNew:[], photosExisting:[], photosDelete:[], more:true, loadingPhotos:!!r.photoCount };
   showSheet(); renderForm();
   if (r.photoCount) loadPhotos(r.id).then(ps => { if (state.form?.id===r.id) { state.form.photosExisting=ps; state.form.loadingPhotos=false; refreshPhotos(); } })
@@ -520,13 +685,21 @@ function renderForm(){
       <textarea id="fHow" rows="2" placeholder="찾은 자료, 방법, 내 역할, 어려웠던 점과 해결">${esc(f.how)}</textarea>
       <label class="l" for="fSoWhat">SO WHAT · 배우고 달라진 점</label>
       <textarea id="fSoWhat" rows="2" placeholder="새로 알게 된 것, 생각이 바뀐 점, 다음에 해 보고 싶은 것">${esc(f.soWhat)}</textarea>
-      <div class="row">
-        <div style="flex:1.5"><label class="l" for="fBook">관련 책</label><input type="text" id="fBook" placeholder="도서명" value="${esc(f.bookTitle)}"></div>
-        <div><label class="l" for="fAuthor">저자</label><input type="text" id="fAuthor" placeholder="저자" value="${esc(f.bookAuthor)}"></div>
-      </div>
       <label class="l" for="fTags">진로 키워드 태그</label>
       <input type="text" id="fTags" placeholder="#행정 #환경 #AI" value="${esc(f.tags)}">
       ${recentTags.length?`<div class="chips" style="margin-top:8px">${recentTags.map(t=>`<button class="chip sm" data-act="fTag" data-v="${esc(t)}">#${esc(t)}</button>`).join("")}</div>`:""}
+      <label class="l">관련 책</label>
+      <div id="bookRec"></div>
+      <input type="search" id="bookSearch" placeholder="🔍 선생님 도서 목록에서 제목·저자 찾기" style="margin-top:10px">
+      <div id="bookSearchRes" class="brec"></div>
+      <div class="row" style="margin-top:8px">
+        <div style="flex:1.5"><input type="text" id="fBook" placeholder="도서명 (목록에 없으면 직접 입력)" value="${esc(f.bookTitle)}"></div>
+        <div><input type="text" id="fAuthor" placeholder="저자" value="${esc(f.bookAuthor)}"></div>
+      </div>
+      <div class="hint">💡 책을 골랐다면, 수업의 어떤 주제와 연결되는지 WHY에 내 말로 적어 두세요.</div>
+      <label class="l">🔬 관련 논문 · 탐구 주제 (선택)</label>
+      <div id="paperRec"></div>
+      <div class="hint">대학생들이 많이 본 논문의 주제예요. 탐구 주제를 정할 때 참고하고, 실제로 읽은 것만 기록에 남겨요.</div>
       <label class="l">사진 (최대 ${MAX_PHOTOS}장 · 자동으로 줄여서 저장)</label>
       <div class="photos" id="fPhotos">${photoThumbs()}</div>
       <input type="file" id="fFile" accept="image/*" multiple class="hidden">
@@ -534,6 +707,7 @@ function renderForm(){
     <p class="hint" style="margin-top:22px">✋ 실제로 한 활동만, 내 말로 적어요. 빈 칸은 나중에 채워도 돼요.</p>
   </div>
   <div class="sh-foot"><div class="in"><button class="btn pri" data-act="fSave">저장</button></div></div>`;
+  if (f.more) { updateBookRec(); updatePaperRec(); }
 }
 function photoCountNow(){ const f=state.form; return f.photosExisting.filter(p=>!f.photosDelete.includes(p.id)).length + f.photosNew.length; }
 function photoThumbs(){
@@ -559,8 +733,8 @@ function syncForm(){
 function saveDraft(){
   const f = state.form; if (!f || f.id) return;
   syncForm();
-  const { area,subject,title,what,why,how,soWhat,bookTitle,bookAuthor,tags } = f;
-  localStorage.setItem("hs_draft", JSON.stringify({ area,subject,title,what,why,how,soWhat,bookTitle,bookAuthor,tags }));
+  const { area,subject,title,what,why,how,soWhat,bookTitle,bookAuthor,tags,paperTitle,paper } = f;
+  localStorage.setItem("hs_draft", JSON.stringify({ area,subject,title,what,why,how,soWhat,bookTitle,bookAuthor,tags,paperTitle,paper }));
 }
 function closeForm(){
   syncForm();
@@ -619,7 +793,7 @@ function saveForm(){
     date:f.date, grade:Number(f.grade), semester:Number(f.semester), area:f.area,
     subject: SUBJECT_AREAS.includes(f.area) ? f.subject : "",
     title:f.title.trim(), what:f.what.trim(), why:f.why.trim(), how:f.how.trim(), soWhat:f.soWhat.trim(),
-    book:{ title:f.bookTitle.trim(), author:f.bookAuthor.trim() }, tags:parseTags(f.tags),
+    book:{ title:f.bookTitle.trim(), author:f.bookAuthor.trim() }, paper: f.paperTitle ? (f.paper || { title:f.paperTitle }) : null, tags:parseTags(f.tags),
     photoCount: photoCountNow(), incomplete:false, createdAt: old?.createdAt || now, updatedAt: now
   };
   data.incomplete = isIncomplete(data);
@@ -649,6 +823,7 @@ function openDetail(id){
     <div class="title-big">${esc(r.title)}</div>
     <dl class="wf"><dt>WHAT · 무엇을</dt>${dd(r.what)}<dt>WHY · 왜</dt>${dd(r.why)}<dt>HOW · 어떻게</dt>${dd(r.how)}<dt>SO WHAT · 배우고 달라진 점</dt>${dd(r.soWhat)}
       ${r.book?.title?`<dt>관련 책</dt><dd>『${esc(r.book.title)}』${r.book.author?" – "+esc(r.book.author):""}</dd>`:""}
+      ${r.paper?.title?`<dt>참고 논문</dt><dd>${esc(r.paper.title)}${r.paper.journal?` <span class="hint">(${esc(r.paper.journal)}${r.paper.year?", "+esc(r.paper.year):""})</span>`:""}</dd>`:""}
       ${r.tags?.length?`<dt>태그</dt><dd>${r.tags.map(t=>"#"+esc(t)).join(" ")}</dd>`:""}</dl>
     ${r.photoCount?`<div class="sec">사진</div><div class="photos" id="dPhotos"><div class="addph">불러오는 중</div></div>`:""}
   </div>
@@ -741,11 +916,24 @@ const actions = {
   del:el=>deleteRecord(el.dataset.id),
   closeSheet, closeForm,
   copyOne:el=>{ const r = state.records.find(x=>x.id===el.dataset.id); if (r) copyText(recText(r)); },
-  fArea:el=>{ syncForm(); const f=state.form; f.area=el.dataset.v; if (!SUBJECT_AREAS.includes(f.area)) f.subject=""; renderForm(); saveDraft();
+  fArea:el=>{ syncForm(); const f=state.form; f.area=el.dataset.v; if (!SUBJECT_AREAS.includes(f.area)) f.subject=""; if (f.area==="독서") f.more=true; renderForm(); saveDraft();
     if (!f.title) setTimeout(()=>{ if (!SUBJECT_AREAS.includes(f.area)) $("#fTitle")?.focus(); }, 50); },
   fSub:el=>{ syncForm(); const f=state.form; f.subject = f.subject===el.dataset.v ? "" : el.dataset.v; renderForm(); saveDraft(); },
   fMore:()=>{ syncForm(); state.form.more=!state.form.more; renderForm(); },
-  fTag:el=>{ const inp=$("#fTags"); const tags=parseTags(inp.value); if (!tags.includes(el.dataset.v)) { tags.push(el.dataset.v); inp.value=tags.map(t=>"#"+t).join(" "); saveDraft(); } },
+  fTag:el=>{ const inp=$("#fTags"); const tags=parseTags(inp.value); if (!tags.includes(el.dataset.v)) { tags.push(el.dataset.v); inp.value=tags.map(t=>"#"+t).join(" "); saveDraft(); scheduleBookRec(); } },
+  pickBook:el=>{ const b = BOOKS && BOOKS[Number(el.dataset.i)]; if (!b) return;
+    const same = $("#fBook").value === b.t;
+    $("#fBook").value = same ? "" : b.t; $("#fAuthor").value = same ? "" : (b.a || "");
+    syncForm(); saveDraft(); updateBookRec();
+    const sr = $("#bookSearchRes"); if (sr && !same) { sr.innerHTML = ""; $("#bookSearch").value = ""; }
+    toast(same ? "관련 책을 비웠어요" : "관련 책에 넣었어요 📚"); },
+  bookMore:()=>{ syncForm(); state.form.bookMore = !state.form.bookMore; updateBookRec(); },
+  pickPaper:el=>{ const p = PAPERS && PAPERS[Number(el.dataset.i)]; if (!p) return; syncForm(); const f = state.form;
+    if (f.paperTitle === p.t) { f.paperTitle = ""; f.paper = null; toast("참고 논문을 비웠어요"); }
+    else { f.paperTitle = p.t; f.paper = { title:p.t, author:p.a||"", journal:p.j||"", year:p.y||"", keywords:(p.k||[]).slice(0,5) }; toast("참고 논문으로 넣었어요 🔬"); }
+    saveDraft(); updatePaperRec(); },
+  clearPaper:()=>{ syncForm(); state.form.paperTitle = ""; state.form.paper = null; saveDraft(); updatePaperRec(); },
+  paperMore:()=>{ syncForm(); state.form.paperMore = !state.form.paperMore; updatePaperRec(); },
   fPhAdd:()=>$("#fFile")?.click(),
   fPhDel:el=>{ const f=state.form; if (el.dataset.kind==="e") f.photosDelete.push(el.dataset.v); else f.photosNew.splice(Number(el.dataset.v),1); refreshPhotos(); },
   fSave:saveForm,
@@ -769,7 +957,11 @@ $("#viewer").addEventListener("click", () => $("#viewer").classList.add("hidden"
 
 document.addEventListener("input", e => {
   if (e.target.id === "q") { state.filters.q = e.target.value; renderBrowseList(); }
-  else if (sheet.contains(e.target) && state.form) saveDraft();
+  else if (e.target.id === "bookSearch") {
+    const box = $("#bookSearchRes"), q = e.target.value;
+    loadBooks().then(() => { const r = searchBooks(q); box.innerHTML = q.trim() ? (r.length ? r.map(bookBtn).join("") : `<div class="hint">목록에 없는 책이에요. 아래 칸에 직접 써 주세요.</div>`) : ""; }).catch(()=>{});
+  }
+  else if (sheet.contains(e.target) && state.form) { saveDraft(); if (["fTitle","fWhat","fTags"].includes(e.target.id)) scheduleBookRec(); }
 });
 document.addEventListener("change", e => {
   const t = e.target;

@@ -1,9 +1,10 @@
 /* 학생부 활동 기록 – 서비스 워커
+   - papers.json(약 2.8MB)은 처음 쓸 때 받아서 저장해 둠 (설치할 때 미리 받지 않음)
    - 앱 화면 파일과 Firebase SDK 파일을 저장해 두어 오프라인에서도 열리게 함
    - 기록 데이터 동기화는 Firestore가 알아서 처리하므로 여기서는 건드리지 않음
    - 코드를 고친 뒤에는 CACHE 이름의 숫자를 올려 주세요 (v1 → v2) */
-const CACHE = "hs-record-v1";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+const CACHE = "hs-record-v3";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./books.json"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
